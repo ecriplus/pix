@@ -1,11 +1,14 @@
 import { expect } from 'chai';
 
+import * as qroc from '../../../../../src/evaluation/domain/services/solution/solution-service-qroc.js';
 import {
   applyPreTreatments,
   applyTreatments,
   normalizeAndRemoveAccents,
+  overrideTreatments,
   removeSpecialCharacters,
 } from '../../../../../src/evaluation/domain/services/validation-treatments.js';
+import { AnswerStatus } from '../../../../../src/shared/domain/models/AnswerStatus.js';
 
 describe('Unit | Service | Validation Treatments', function () {
   describe('#normalizeAndRemoveAccents', function () {
@@ -101,6 +104,47 @@ describe('Unit | Service | Validation Treatments', function () {
 
     it('should return a string with "t2" applied if it is set as enabled treatment', function () {
       expect(applyTreatments(input, ['t2'])).to.equal(' Shi FooBar ');
+    });
+  });
+
+  describe('#overrideTreatments', function () {
+    afterEach(function () {
+      overrideTreatments({ t1: normalizeAndRemoveAccents });
+    });
+
+    it('should replace the function of a treatment in applyTreatments', function () {
+      // given
+      overrideTreatments({ t1: (value) => value.trim().replace(/\s\s+/g, ' ') });
+
+      // when
+      const result = applyTreatments('  Shi   Foo-Bar ', ['t1']);
+
+      // then
+      expect(result).to.equal('Shi Foo-Bar');
+    });
+
+    it('should leave the other treatments as they are', function () {
+      // given
+      overrideTreatments({ t1: (value) => value });
+
+      // when
+      const result = applyTreatments(' Shi Foo-Bar ', ['t2']);
+
+      // then
+      expect(result).to.equal(' Shi FooBar ');
+    });
+
+    it('should change the answers that a solution service accepts', function () {
+      // given
+      const solution = { value: 'Shi Foo', deactivations: { t2: true, t3: true } };
+      expect(qroc.match({ answer: 'shi foo', challengeFormat: 'mots', solution })).to.deep.equal(AnswerStatus.OK);
+
+      // when
+      overrideTreatments({ t1: (value) => value.trim().replace(/\s\s+/g, ' ') });
+
+      // then
+      expect(qroc.match({ answer: 'shi foo', challengeFormat: 'mots', solution })).to.deep.equal(AnswerStatus.KO);
+      expect(qroc.match({ answer: ' Shi   Foo ', challengeFormat: 'mots', solution })).to.deep.equal(AnswerStatus.OK);
     });
   });
 });
