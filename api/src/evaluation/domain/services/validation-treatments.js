@@ -31,6 +31,18 @@ const treatments = {
   t2: removeSpecialCharacters,
 };
 
+/**
+ * Extension point of Ecri+ (branch `__EP__allow_overriding_validation_treatments`): replaces the function of a
+ * treatment (`t1`, `t2`…) for every solution service (QROC, QROCM-dep, QROCM-ind), which all go through
+ * `applyTreatments`. It is a function, not an exported object that a caller mutates: that export was removed once
+ * because nothing used it, and the mutation had then no effect and no error.
+ * @public
+ * @param {Record<string, (value: string) => string>} overrides - the functions by treatment code
+ */
+function overrideTreatments(overrides) {
+  Object.assign(treatments, overrides);
+}
+
 function applyTreatments(string, enabledTreatments) {
   let result = string.toString();
   if (_.isEmpty(enabledTreatments)) {
@@ -43,4 +55,10 @@ function applyTreatments(string, enabledTreatments) {
   return result;
 }
 
-export { applyPreTreatments, applyTreatments, normalizeAndRemoveAccents, removeSpecialCharacters };
+export {
+  applyPreTreatments,
+  applyTreatments,
+  normalizeAndRemoveAccents,
+  overrideTreatments,
+  removeSpecialCharacters,
+};
