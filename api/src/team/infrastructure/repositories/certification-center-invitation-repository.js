@@ -83,7 +83,7 @@ const get = async function (id) {
 
 /**
  * @callback findOnePendingByEmailAndCertificationCenterId
- * @param {email: string, certificationCenterId: string} params
+ * @param {{email: string, certificationCenterId: string}} params
  * @returns {Promise<CertificationCenterInvitation|null>}
  */
 const findOnePendingByEmailAndCertificationCenterId = async function ({ email, certificationCenterId }) {
