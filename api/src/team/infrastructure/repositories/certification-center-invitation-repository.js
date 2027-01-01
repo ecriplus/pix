@@ -34,7 +34,7 @@ const findPendingByCertificationCenterId = async function ({ certificationCenter
 
 /**
  * @callback getByIdAndCode
- * @param {id: string, code: string} params
+ * @param {{id: string, code: string}} params
  * @returns {Promise<CertificationCenterInvitation>}
  */
 const getByIdAndCode = async function ({ id, code }) {
